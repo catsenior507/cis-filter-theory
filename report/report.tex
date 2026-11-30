@@ -130,7 +130,9 @@ $\displaystyle \bary(\mu)=\int x\,\mathrm d\mu$。
   \item \texttt{bary\_add}：$\bary(\mu+\nu)=\bary(\mu)+\bary(\nu)$（叠加性）；
   \item \texttt{bary\_smul}：$\bary(c\cdot\mu)=c\cdot\bary(\mu)$（质量缩放）；
   \item \texttt{bary\_mem\_Icc}：若 $\mu$ 为概率测度且 $\mu\bigl([s-\varepsilon,s+\varepsilon]\bigr)=1$，则 $|\bary(\mu)-s|\le\varepsilon$（局部化）；
-  \item \texttt{bary\_map\_le\_nhds}：$\bary_*\mathcal U_s\ \le\ \mathcal N(s)$ —— 三角形闭合。
+  \item \texttt{bary\_map\_le\_nhds}：$\bary_*\mathcal U_s\ \le\ \mathcal N(s)$ —— 三角形闭合（正向）；
+  \item \texttt{nhds\_le\_bary\_map}：在「丰富性」下反向也成立，故 $\bary_*\mathcal U_s=\mathcal N(s)$；
+  \item \texttt{diracFamily\_rich}：点质量族确实满足丰富性（具体实例）。
 \end{itemize}
 
 \paragraph{三角形闭合（\texttt{bary\_map\_le\_nhds}）.}
@@ -141,6 +143,17 @@ $\displaystyle \bary(\mu)=\int x\,\mathrm d\mu$。
 证明里有一个必须的细节：$U\subseteq Y$ 本身推不出 $\operatorname{conv}(U)\subseteq Y$，
 必须先用 $\mathcal N(s)$ 的闭球基把区间 $[s-\varepsilon,s+\varepsilon]\subseteq Y$ 取出来，
 再取基元素 $U\subseteq[s-\varepsilon,s+\varepsilon]$，最后靠局部化把重心送进区间。
+
+\paragraph{反向：丰富性不可省（\texttt{nhds\_le\_bary\_map}）.}
+反向 $\mathcal N(s)\le\bary_*\mathcal U_s$ 需要额外假设：每个 $\bary''\Th_U$ 都含有
+$s$ 的一个邻域。这条\textbf{不能}去掉。反例：取 $\mathcal F=\{\delta_s\}$，
+则 $\Th_U=\{\delta_s\}$、$\bary''\Th_U=\{s\}$，推前滤子为 $\mathrm{principal}\{s\}$；
+而 $\{s\}$ 在 $\mathbb R$ 中不是 $s$ 的邻域，故 $\mathcal N(s)\nleq\mathrm{principal}\{s\}$。
+
+证明里还需要一座桥：推前滤子的成员由\emph{有限多个}生成元的交给出，而丰富性只针对
+\emph{单个} $\Th_U$；于是要证 \texttt{exists\_theta\_subset\_sInter}
+（$\mathcal B$ 对交封闭 $\Rightarrow$ 有限交里能塞进一个基元素），
+它是正向 \texttt{theta\_mono} 的对偶。
 
 
 \section{主要发现}
@@ -197,13 +210,16 @@ $\bary(\mu+\nu)=\bary(\mu)+\bary(\nu)$、$\bary(c\cdot\mu)=c\,\bary(\mu)$。
 这是普通域模型与简单滤子模型都不具备的：质量可以线性叠加，重心随之一致。
 \end{finding}
 
-\begin{finding}[局部化：三角形闭合]
+\begin{finding}[局部化与三角形]
 质量压在 $[s-\varepsilon,s+\varepsilon]$ 上的概率测度，其重心也落在此区间内：
 $|\bary(\mu)-s|\le\varepsilon$。
 
 进一步，把测度滤子沿重心推前，得到的滤子包含 $s$ 的邻域滤子：
-$\bary_*\mathcal U_s\le\mathcal N(s)$。于是「点 $\to$ 滤子 $\to$ 测度 $\to$ 点」这条
-回路被严格闭合——重心确实把这些点送回了 $s$ 的邻域滤子。
+$\bary_*\mathcal U_s\le\mathcal N(s)$。反向 $\mathcal N(s)\le\bary_*\mathcal U_s$
+需要\textbf{丰富性}（每个 $\bary''\Th_U$ 含有 $s$ 的邻域），且这条不可省 ——
+反例 $\mathcal F=\{\delta_s\}$ 使推前滤子退化为 $\mathrm{principal}\{s\}$。
+在丰富性下两向合起来给出 $\bary_*\mathcal U_s=\mathcal N(s)$；
+点质量族（\texttt{diracFamily}）验证了丰富性确实可实现。
 \end{finding}
 
 \begin{finding}[为什么“测度不收敛、积分却收敛”]
@@ -273,9 +289,10 @@ $1/(2\sqrt y)$，总量仍为 $2$。这正是原文第 5.2、6 节交换图的�
 
 \paragraph{已知局限.}
 \begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
-  \item \texttt{bary\_mem\_Icc} 与 \texttt{bary\_map\_le\_nhds} 带可积性假设（有界支撑下自动成立，但未证）；
-  \item 三角形只证了\textbf{一个方向}（$\bary_*\mathcal U_s\le\mathcal N(s)$）。
-        反向需要「丰富性」：每条非邻域都要有测度的重心落进去，未证；
+  \item \texttt{bary\_mem\_Icc}、\texttt{bary\_map\_le\_nhds}、\texttt{nhds\_le\_bary\_map}
+        都带可积性假设（有界支撑下自动成立，但未证）；
+  \item 反向的丰富性只在点质量族上验证过；对「全部概率测度」这类真正非平凡的族，
+        需要证明 $\operatorname{conv}(U)\subseteq\bary''\Th_U$（两点凸组合构造），未做；
   \item 测度版的非主性不能沿用积分版证明（核非空），需要新论证；
   \item 核的反向包含需要测度的上连续性，Mathlib 中对应引理名在本版本尚未确认。
 \end{enumerate}
@@ -284,7 +301,7 @@ $1/(2\sqrt y)$，总量仍为 $2$。这正是原文第 5.2、6 节交换图的�
 
 \begin{itemize}[leftmargin=1.6em]
   \item Lean 4.33.1，Lake 5.0.0，Mathlib v4.33.1（commit \texttt{0df444a3}）；
-  \item 构建：\texttt{lake build}（8715 jobs，exit 0）；
+  \item 构建：\texttt{lake build}（8718 jobs，exit 0）；
   \item 单文件检查：\texttt{build.ps1}（绕开 \texttt{lake env}，因该沙箱中它会卡在 git 子进程）；
   \item 仓库：\url{https://github.com/catsenior507/cis-filter-theory}
 \end{itemize}

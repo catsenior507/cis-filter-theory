@@ -85,6 +85,20 @@ $$\mathrm{bary}_*\,\mathcal U_s \;\le\; \mathcal N(s).$$
 把区间 `[s-ε,s+ε] ⊆ Y` 取出来，再取基元素 `U ⊆ [s-ε,s+ε]`。
 （`CIS/Triangle.lean`）
 
+**12c. 反向：需要「丰富性」，且它**不是**自动的。**
+`nhds_le_bary_map`：若对每个 `U ∈ B`，`bary '' Θ_U` 含有 `s` 的某个邻域，则
+$$\mathcal N(s) \;\le\; \mathrm{bary}_*\,\mathcal U_s .$$
+两边合起来给出 `bary_* 𝒰_s = 𝒩(s)`。
+
+关键在于：丰富性**不能**省掉。反例取 `F = {δ_s}`（单条点质量），则
+`Θ_U = {δ_s}`、`bary '' Θ_U = {s}`，推前滤子 = `principal {s}`；而 `{s}` 在 ℝ 中
+不是 `s` 的邻域，故 `𝒩(s) ≰ principal {s}` —— 反向失败。
+
+证明里还需要一条桥：推前滤子的成员由**有限多个**生成元的交给出，而丰富性只针对
+**单个** `Θ_U`；于是要证 `exists_theta_subset_sInter`（`B` 对交封闭 ⟹ 有限交里能
+塞进一个基元素）。这正好是正向 `theta_mono` 的对偶方向。
+（`CIS/TriangleReverse.lean`）
+
 **13. `F_C` 固定带来的预紧性。**
 质量守恒 + 支撑有界 ⟹ `|bary| ≤ R·F_C`，重心族有界、必有聚点。
 这解释了「测度不收敛回某点，但积分仍能收敛」的机制：

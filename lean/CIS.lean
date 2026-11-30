@@ -7,3 +7,5 @@ import CIS.MeasureModel
 import CIS.MeasureFilter
 import CIS.Barycenter
 import CIS.Triangle
+import CIS.TriangleReverse
+import CIS.DiracModel

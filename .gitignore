@@ -22,5 +22,3 @@ __pycache__/
 api-out.txt
 err.log
 report/p-*.png
-report/report.pdf
-report/cisreport.*

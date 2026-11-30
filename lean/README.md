@@ -58,6 +58,8 @@ lean/
   CIS/MeasureFilter.lean      测度版滤子：滤子层交换图、有限交性质、核
   CIS/Barycenter.lean         重心：叠加性与局部化
   CIS/Triangle.lean           三角形闭合：bary_* 𝒰_s ≤ 𝒩(s)
+  CIS/TriangleReverse.lean    反向：𝒩(s) ≤ bary_* 𝒰_s（需丰富性）+ 桥引理
+  CIS/DiracModel.lean         丰富性的具体实例：点质量族
   probe/                      探测与验证脚本（不属于库）
     DocVerbatim.lean          CIS.md 原文代码 —— 编译失败（1 处 coercion）
     DocFixed.lean             修正后 —— exit 0
