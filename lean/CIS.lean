@@ -6,3 +6,4 @@ import CIS.AE
 import CIS.MeasureModel
 import CIS.MeasureFilter
 import CIS.Barycenter
+import CIS.Triangle

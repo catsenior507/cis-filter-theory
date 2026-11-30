@@ -129,8 +129,19 @@ $\displaystyle \bary(\mu)=\int x\,\mathrm d\mu$。
 \begin{itemize}[leftmargin=1.6em]
   \item \texttt{bary\_add}：$\bary(\mu+\nu)=\bary(\mu)+\bary(\nu)$（叠加性）；
   \item \texttt{bary\_smul}：$\bary(c\cdot\mu)=c\cdot\bary(\mu)$（质量缩放）；
-  \item \texttt{bary\_mem\_Icc}：若 $\mu$ 为概率测度且 $\mu\bigl([s-\varepsilon,s+\varepsilon]\bigr)=1$，则 $|\bary(\mu)-s|\le\varepsilon$（局部化）。
+  \item \texttt{bary\_mem\_Icc}：若 $\mu$ 为概率测度且 $\mu\bigl([s-\varepsilon,s+\varepsilon]\bigr)=1$，则 $|\bary(\mu)-s|\le\varepsilon$（局部化）；
+  \item \texttt{bary\_map\_le\_nhds}：$\bary_*\mathcal U_s\ \le\ \mathcal N(s)$ —— 三角形闭合。
 \end{itemize}
+
+\paragraph{三角形闭合（\texttt{bary\_map\_le\_nhds}）.}
+把测度滤子沿重心推前，得到的滤子\textbf{包含} $s$ 的邻域滤子：
+\[
+\bary_*\,\mathcal U_s \ \le\ \mathcal N(s).
+\]
+证明里有一个必须的细节：$U\subseteq Y$ 本身推不出 $\operatorname{conv}(U)\subseteq Y$，
+必须先用 $\mathcal N(s)$ 的闭球基把区间 $[s-\varepsilon,s+\varepsilon]\subseteq Y$ 取出来，
+再取基元素 $U\subseteq[s-\varepsilon,s+\varepsilon]$，最后靠局部化把重心送进区间。
+
 
 \section{主要发现}
 
@@ -189,6 +200,10 @@ $\bary(\mu+\nu)=\bary(\mu)+\bary(\nu)$、$\bary(c\cdot\mu)=c\,\bary(\mu)$。
 \begin{finding}[局部化：三角形闭合]
 质量压在 $[s-\varepsilon,s+\varepsilon]$ 上的概率测度，其重心也落在此区间内：
 $|\bary(\mu)-s|\le\varepsilon$。
+
+进一步，把测度滤子沿重心推前，得到的滤子包含 $s$ 的邻域滤子：
+$\bary_*\mathcal U_s\le\mathcal N(s)$。于是「点 $\to$ 滤子 $\to$ 测度 $\to$ 点」这条
+回路被严格闭合——重心确实把这些点送回了 $s$ 的邻域滤子。
 \end{finding}
 
 \begin{finding}[为什么“测度不收敛、积分却收敛”]
@@ -258,9 +273,10 @@ $1/(2\sqrt y)$，总量仍为 $2$。这正是原文第 5.2、6 节交换图的�
 
 \paragraph{已知局限.}
 \begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
-  \item \texttt{bary\_mem\_Icc} 带两个可积性假设（有界支撑下自动成立，但未证）。
-  \item 三角形的复合恒等（$\bary$ 把 $\U_s$ 送回 $\D_s$）尚未串起来，需要先定义“滤子的重心像”。
-  \item 测度版的非主性不能沿用积分版证明（核非空），需要新论证。
+  \item \texttt{bary\_mem\_Icc} 与 \texttt{bary\_map\_le\_nhds} 带可积性假设（有界支撑下自动成立，但未证）；
+  \item 三角形只证了\textbf{一个方向}（$\bary_*\mathcal U_s\le\mathcal N(s)$）。
+        反向需要「丰富性」：每条非邻域都要有测度的重心落进去，未证；
+  \item 测度版的非主性不能沿用积分版证明（核非空），需要新论证；
   \item 核的反向包含需要测度的上连续性，Mathlib 中对应引理名在本版本尚未确认。
 \end{enumerate}
 

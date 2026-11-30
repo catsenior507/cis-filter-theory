@@ -55,6 +55,9 @@ lean/
   CIS/Model.lean              具体模型：计数积分 + 「Lebesgue 不是模型」的阻碍定理
   CIS/AE.lean                 a.e. 修正版（最小）：I_pos 改成几乎处处
   CIS/MeasureModel.lean       测度版：质量守恒的子概率族 + 推移交换图
+  CIS/MeasureFilter.lean      测度版滤子：滤子层交换图、有限交性质、核
+  CIS/Barycenter.lean         重心：叠加性与局部化
+  CIS/Triangle.lean           三角形闭合：bary_* 𝒰_s ≤ 𝒩(s)
   probe/                      探测与验证脚本（不属于库）
     DocVerbatim.lean          CIS.md 原文代码 —— 编译失败（1 处 coercion）
     DocFixed.lean             修正后 —— exit 0
@@ -148,7 +151,6 @@ lean/
 几乎处处版本（并把 `I_union` 限制在可积函数上），届时所有定理都要重写成 a.e. 形式。
 
 ## 关于 CIS.md 里的原始 Lean 代码
-
 第 15 行 `Cardinal.mk (U ∩ V)` 编译不过：`Cardinal.mk` 期望 `Type u`，Lean 在该期望类型下
 把 `∩` 解析成 `Inter (Type u)`，报 `synthInstanceFailed`。必须显式 coercion：
 
