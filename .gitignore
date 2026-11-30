@@ -21,3 +21,4 @@ __pycache__/
 # 临时与探测
 api-out.txt
 err.log
+report/p-*.png
