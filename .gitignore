@@ -1,0 +1,23 @@
+# Lean / Lake
+lean/.lake/
+lean/.cache-mathlib/
+lean/.curlenv/
+*/.lake/
+*.olean
+*.ilean
+*.c
+
+# 生成物
+*.log
+*.aux
+*.toc
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+media/
+__pycache__/
+
+# 临时与探测
+api-out.txt
+err.log
