@@ -1,0 +1,276 @@
+\documentclass[UTF8,11pt]{ctexart}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+
+\newtheorem{definition}{定义}[section]
+\newtheorem*{finding}{发现}
+\newtheorem*{remark}{注}
+
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Th}{\Theta}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\bary}{\operatorname{bary}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\title{\bfseries 基于 CIS 拓扑与测度滤子的代数模型\\[4pt]\large 形式化进展报告：Lean 4 + Mathlib}
+\author{\url{https://github.com/catsenior507/cis-filter-theory}}
+\date{2026 年 11 月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+本报告汇总对《基于 CIS 拓扑与函数滤子的代数模型》一文（下称“原文”）的 Lean~4 形式化工作。全部代码在 Lean 4.33.1 + Mathlib v4.33.1 下编译通过（\texttt{lake build}，8715 个 job），
+所有主定理的依赖仅为 \texttt{propext / Classical.choice / Quot.sound}，无 \texttt{sorryAx}。
+
+形式化过程分四个阶段：拓扑层（CIS 空间与邻域滤子）、积分版强滤子、测度版强滤子、以及从测度回到点的重心映射。
+其中第三阶段是本工作的转折点：原始的积分表述被证明\textbf{无法}由 Lebesgue 测度满足，改用测度表述后模型得以建成。
+\end{abstract}
+
+\section{概述}
+
+原文试图用“拓扑邻域 $\to$ 函数滤子 $\to$ 强滤子（固定总积分）”这条链条统一处理代数运算、极限与可去奇点。
+形式化过程中，链条的两处被证明需要修正：
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \textbf{拓扑层几乎不起作用}：CIS 条件在最常用的空间（$\mathbb R$）上是真空的，且它对“真滤子”这一结论毫无贡献；
+  \item \textbf{强滤子的“函数族 + 积分”表述无法容纳 Lebesgue 测度}，必须改成“测度族 + 固定总质量”的表述。
+\end{enumerate}
+
+改换表述后，原文第 5.2 节与第 6 节一直悬置的\textbf{交换图}（质量随映射搬移而总量守恒）第一次被严格证明，
+并且可以进一步接上第三条边：从测度回到点的\textbf{重心映射}。
+
+\section{理论框架与形式化陈述}
+
+\subsection{CIS 空间与邻域滤子}
+
+\begin{definition}[CIS 条件]
+设 $S$ 为拓扑空间，$\tau$ 为其拓扑，$\kappa = |S|$。称 $S$ 满足 CIS 条件，若
+\[
+\forall U,V\in\tau,\quad |U|=|V|=\kappa \ \Longrightarrow\ \bigl(U\cap V=\varnothing \ \lor\ |U\cap V|=\kappa\bigr).
+\]
+\end{definition}
+
+对 $x\in S$ 定义大邻域族与由它生成的滤子：
+\[
+\B_x^{\kappa}=\{U\in\tau:\ x\in U,\ |U|=\kappa\},\qquad
+\D_x^{\kappa}=\Bigl\{A\subseteq S:\ \exists U\in\B_x^{\kappa},\ U\subseteq A\Bigr\}.
+\]
+
+\paragraph{形式化结果.}
+\texttt{largeOpen\_inter} 证明 Cis 条件使 $\B_x^{\kappa}$ 对交封闭；
+\texttt{largeFilter\_neBot} 证明 $\D_x^{\kappa}$ 是真滤子；
+\texttt{nhds\_le\_largeFilter} 证明 $\D_x^{\kappa}\subseteq\NN(x)$。
+
+\begin{remark}
+\texttt{largeFilter\_neBot} 的证明\textbf{没有用到 CIS}——只要每个大邻域都含 $x$，任意有限交就非空。
+CIS 的唯一作用是给出有向性（对交封闭），即滤子基性质。
+\end{remark}
+
+\subsection{积分版强函数族}
+
+原文把积分抽象为 $\alpha$ 的子集上的实数值函数。形式化时我们引入了更强的正性公理（\texttt{AddIntegral}）：
+非负函数积分为零 $\Rightarrow$ 该集合上\textbf{逐点}为零。在此公理下：
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \texttt{local\_eq\_total\_iff}：$\int_U f = F_C \iff \int_{S\setminus U}f = 0$（总积分为 $F_C$ 时）；
+  \item \texttt{strongTheta\_inter\_eq}：$\Th_U^{F_C}\cap\Th_V^{F_C}=\Th_{U\cap V}^{F_C}$，精确等式；
+  \item \texttt{core\_empty}：若 $s$ 无质量且基族分离点，则没有任何 $f$ 能通过所有局部约束。
+\end{itemize}
+
+\subsection{测度版强函数族（修正）}
+
+把“函数 + 积分”改为“测度 + 总质量”：
+
+\begin{definition}[质量族]
+$\mathcal F$ 是一族 $\alpha$ 上的测度，且存在 $F_C\in(0,\infty)$ 使 $F$ 中每个测度满足 $\mu(\alpha)=F_C$。
+\end{definition}
+
+局部约束集改为
+\[
+\Th_U=\{\,\mu\in\mathcal F:\ \mu(U)=F_C\,\},
+\]
+即“质量整个落在 $U$ 里”的测度。此时不再需要任何正性公理（测度天然非负）。
+
+\paragraph{形式化的关键定理.}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{theta\_mono} & $U\subseteq V\ \Longrightarrow\ \Th_U\subseteq\Th_V$ \\
+\texttt{theta\_image} & $\mu\in\Th_U\ \Longrightarrow\ p_*\mu\in\Th_{p''U}$（质量守恒 + 支撑搬移）\\
+\texttt{map\_filter\_le} & $p_*\U_s\ \le\ \U_{p(s)}$（滤子层面的交换图）\\
+\texttt{fip\_iff} & 有限交性质 $\iff$ 每个 $\Th_W\neq\varnothing$ \\
+\texttt{singleton\_in\_core} & $\mu(\{s\})=F_C\ \Longrightarrow\ \mu\in\Th_{U_n}$（点质量在核里）\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{重心：第三条边}
+
+\begin{definition}[重心]
+$\displaystyle \bary(\mu)=\int x\,\mathrm d\mu$。
+\end{definition}
+
+对均匀分布在 $[1,2]$、总量为 $1$ 的测度，$\bary = 1.5$。
+
+\paragraph{形式化的关键定理.}
+\begin{itemize}[leftmargin=1.6em]
+  \item \texttt{bary\_add}：$\bary(\mu+\nu)=\bary(\mu)+\bary(\nu)$（叠加性）；
+  \item \texttt{bary\_smul}：$\bary(c\cdot\mu)=c\cdot\bary(\mu)$（质量缩放）；
+  \item \texttt{bary\_mem\_Icc}：若 $\mu$ 为概率测度且 $\mu\bigl([s-\varepsilon,s+\varepsilon]\bigr)=1$，则 $|\bary(\mu)-s|\le\varepsilon$（局部化）。
+\end{itemize}
+
+\section{主要发现}
+
+\begin{finding}[CIS 对真滤子是多余的]
+\texttt{largeFilter\_neBot} 不需要 \texttt{IsCIS}。CIS 只负责 $\B_x^{\kappa}$ 的对交封闭。
+\end{finding}
+
+\begin{finding}[CIS 在标准例子上是真空条件]
+$\mathbb R$ 中任何非空开集都与 $\mathbb R$ 等势（\texttt{card\_mk\_of\_isOpen\_nonempty}），故
+\[
+\B_s^{\kappa}=\{U:\ U\ \text{是}\ s\ \text{的开邻域}\},\qquad \D_s^{\kappa}=\NN(s)\ \text{（严格相等）}.
+\]
+即 $\alpha$ 阶段在最常用的空间上退化为恒等映射。
+\end{finding}
+
+\begin{finding}[CIS 是拓扑性质而非基数性质]
+同一个集合 $\mathbb R$：标准拓扑满足 CIS（\texttt{isCIS\_real}），离散拓扑不满足（\texttt{not\_isCIS\_discrete}）。反例取
+$U=(-\infty,0]\cup\{1\}$、$V=(0,\infty)\cup\{1\}$，二者都与 $\mathbb R$ 等势，交只有 $\{1\}$。
+\end{finding}
+
+\begin{finding}[逐点正性公理排除了 Lebesgue 测度]
+\texttt{indicator\_singleton\_neZero} 证明：\textbf{任何}满足积分版公理的结构都给不出单点指示函数的零积分。
+而 Lebesgue 下 $\int_{\mathbb R}\mathbf 1_{x=a}\,\mathrm d\mu=0$。故积分版公理只能由离散/原子测度满足。
+\end{finding}
+
+\begin{finding}[强滤子对测度数值不敏感（积分版）]
+只要“积分为零”这一关系一致，$\mu$ 与 $2\mu$ 给出同一个 $\Th$ 族（\texttt{strongTheta\_congr}）。
+强约束只看得见零测集结构。
+\end{finding}
+
+\begin{finding}[测度版模型存在且非平凡]
+取 $\mathcal F=\{\mu:\ \mu(\alpha)=F_C\}$，则每个含点的 $W$ 都使 $\Th_W\neq\varnothing$（\texttt{ofMass\_theta\_nonempty}，取 $F_C\cdot\delta_y$）。
+于是强滤子是真滤子。
+\end{finding}
+
+\begin{finding}[质量守恒与交换图]
+$p_*\mu(\alpha)=\mu(\alpha)=F_C$ 且 $\mu\in\Th_U\Rightarrow p_*\mu\in\Th_{p''U}$。
+这就是原文第 5.2、6 节悬置的交换图：若原函数在 $[-2,2]$ 上质量为 $2$，则与 $x^2$ 复合后在 $[0,4]$ 上质量仍为 $2$。
+\end{finding}
+
+\begin{finding}[有限交性质的条件可以明显减弱]
+测度版只需要 \texttt{theta\_mono} 与“$\B$ 对交封闭”，\textbf{不需要} $\Th_U\cap\Th_V=\Th_{U\cap V}$，
+也不需要非负性、可积性、严格正性（这些在积分版都是必需的）。
+\end{finding}
+
+\begin{finding}[核非空，且是点质量]
+积分版的 \texttt{core\_empty}（核为空）在测度版不成立：$\mu(\{s\})=F_C$ 的测度通过一切局部约束。
+强滤子有明确极限 $F_C\cdot\delta_s$。
+\end{finding}
+
+\begin{finding}[重心是线性的（叠加性）]
+$\bary(\mu+\nu)=\bary(\mu)+\bary(\nu)$、$\bary(c\cdot\mu)=c\,\bary(\mu)$。
+这是普通域模型与简单滤子模型都不具备的：质量可以线性叠加，重心随之一致。
+\end{finding}
+
+\begin{finding}[局部化：三角形闭合]
+质量压在 $[s-\varepsilon,s+\varepsilon]$ 上的概率测度，其重心也落在此区间内：
+$|\bary(\mu)-s|\le\varepsilon$。
+\end{finding}
+
+\begin{finding}[为什么“测度不收敛、积分却收敛”]
+重心是从测度空间到一维的\textbf{投影}，它把高频振荡投影掉——这是 Ces\`aro 型正则化。
+严格的版本：设 $\mu_N=\frac1N\sum_{n\le N}\delta_{x_n}$，
+则 $\mu_N$ 不弱收敛，而 $\bary(\mu_N)=\frac1N\sum_{n\le N}x_n$ 收敛（Ces\`aro 均值）。
+另一方面，$F_C$ 固定 + 支撑有界给出 $|\bary(\mu)|\le R\,F_C$，故重心族预紧、必有聚点。
+\end{finding}
+
+\section{两张图}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=2.6cm and 2.8cm, every node/.style={font=\small}]
+  \node[draw,rounded corners,fill=blue!8,inner sep=6pt] (pt) {点 $s$};
+  \node[draw,rounded corners,fill=green!8,inner sep=6pt,right=of pt] (nf) {邻域滤子 $\D_s^{\kappa}$};
+  \node[draw,rounded corners,fill=orange!12,inner sep=6pt,right=of nf] (mf) {测度滤子 $\U_s^{F_C}$};
+  \draw[->,thick] (pt) -- node[above]{$\alpha$} (nf);
+  \draw[->,thick] (nf) -- node[above]{$\beta$} (mf);
+  \draw[->,thick,bend left=38] (mf) to[out=60,in=120] node[below=6pt]{$\bary=\int x\,\mathrm d\mu$} (pt);
+\end{tikzpicture}
+\caption{两段映射与第三条边：点 $\to$ 邻域滤子 $\to$ 测度滤子 $\to$ 点。}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % 左：uniform on [0,2]，密度 1，质量 2
+  \draw[->] (-0.3,0) -- (2.8,0) node[right]{$x$};
+  \draw[->] (0,-0.15) -- (0,1.5);
+  \fill[blue!22] (0,0) rectangle (2,1);
+  \draw[blue!65!black,thick] (0,0) rectangle (2,1);
+  \node[blue!55!black,font=\small] at (1.0,0.5) {$\mu\equiv 1$};
+  \node[font=\scriptsize] at (1.0,1.22) {面积 $=2$};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,-0.16) -- (2,-0.16) node[midway,below=5pt,font=\scriptsize]{$[0,2]$};
+  \node[font=\small] at (1.0,-1.20) {$\mu$：质量 $F_C=2$};
+  % 右：推前密度 1/(2√y) on [0,4]
+  \begin{scope}[xshift=6.2cm]
+    \draw[->] (-0.3,0) -- (4.8,0) node[right]{$y$};
+    \draw[->] (0,-0.15) -- (0,1.5);
+    \begin{scope}
+      \clip (0,0) rectangle (4.2,1.45);
+      \fill[red!20,domain=0.16:4.2,smooth,samples=80,variable=\y] plot ({\y},{0.45/sqrt(\y)}) -- (4.2,0) -- (0.16,0) -- cycle;
+    \end{scope}
+    \draw[red!65!black,thick,domain=0.16:4.2,smooth,samples=80,variable=\y] plot ({\y},{0.45/sqrt(\y)});
+    \node[red!55!black,font=\small] at (1.45,0.85) {$\frac{1}{2\sqrt{y}}$};
+    \node[font=\scriptsize] at (2.6,0.45) {面积 $=2$};
+    \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,-0.16) -- (4,-0.16) node[midway,below=5pt,font=\scriptsize]{$[0,4]$};
+    \node[font=\small] at (2.0,-1.20) {$p_*\mu$：质量仍为 $F_C=2$};
+  \end{scope}
+  \draw[->,very thick,gray] (2.95,0.95) -- (5.55,0.95) node[midway,above,font=\small]{$p(x)=x^2$};
+\end{tikzpicture}
+\caption{推移下的质量守恒：$[0,2]$ 上的均匀分布（质量 $2$）经 $p(x)=x^2$ 推前为 $[0,4]$ 上的
+$1/(2\sqrt y)$，总量仍为 $2$。这正是原文第 5.2、6 节交换图的直观内容。}
+\end{figure}
+
+\section{讨论、局限与待办}
+
+\paragraph{这套模型比普通域多了什么。}
+按原意，多出一个“求极限”的功能；按测度版的实际结构，还多出\textbf{叠加性}
+（\texttt{bary\_add}/\texttt{bary\_smul}）与\textbf{质量守恒}（\texttt{map\_mem\_theta}）。
+质心作为投影提供的是 Ces\`aro 型正则化，而不是收敛性本身。
+
+\paragraph{关于 $-1$ 的幂和。}
+“给负一的虚数维度加微小波动、高次幂展开成环”的直觉是对的：相位平均使第 $n$ 项贡献按 $1/n$ 衰减。
+但 $\sum 1/n$ 仍发散，故它只给出 Ces\`aro/Abel 意义下的求和，不足以使级数绝对收敛。
+
+\paragraph{已知局限.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \texttt{bary\_mem\_Icc} 带两个可积性假设（有界支撑下自动成立，但未证）。
+  \item 三角形的复合恒等（$\bary$ 把 $\U_s$ 送回 $\D_s$）尚未串起来，需要先定义“滤子的重心像”。
+  \item 测度版的非主性不能沿用积分版证明（核非空），需要新论证。
+  \item 核的反向包含需要测度的上连续性，Mathlib 中对应引理名在本版本尚未确认。
+\end{enumerate}
+
+\section*{附录：环境与复现}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item Lean 4.33.1，Lake 5.0.0，Mathlib v4.33.1（commit \texttt{0df444a3}）；
+  \item 构建：\texttt{lake build}（8715 jobs，exit 0）；
+  \item 单文件检查：\texttt{build.ps1}（绕开 \texttt{lake env}，因该沙箱中它会卡在 git 子进程）；
+  \item 仓库：\url{https://github.com/catsenior507/cis-filter-theory}
+\end{itemize}
+
+\end{document}
