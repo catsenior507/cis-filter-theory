@@ -77,6 +77,7 @@
 | `cbary_add` | 符号重心仍线性 |
 | `Charge.map_mass` | 推移仍保质量 |
 | `SignedMassFamily.theta_mono` | **滤子结构对符号不敏感**——只有正性定理依赖符号 |
+| `SignedMassFamily.theta_iInter_nonempty` | **有限交性质也照旧成立**（直接复用测度版的组合引理，证明里没有正性） |
 
 ### `QUANTUM.md`：量子建模分析（含一次自我纠正）
 

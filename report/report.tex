@@ -382,9 +382,12 @@ $E=-\partial_\beta\log Z$，取对数与求导跳出了“正线性泛函”那�
 \begin{itemize}[leftmargin=1.6em]
   \item \texttt{charge\_bary\_neg}：存在重心为负的电荷（$\delta_{-1}$ 对 $\delta_0$）；
   \item \texttt{cbary\_add}：符号重心仍是线性的；
-  \item \texttt{Charge.map\_mass}：推移仍保质量。
+  \item \texttt{Charge.map\_mass}：推移仍保质量；
+  \item \texttt{SignedMassFamily.theta\_mono} 与 \texttt{theta\_iInter\_nonempty}：
+        \textbf{整个滤子理论对符号不敏感} —— 这两条证明里没有用到任何正性。
 \end{itemize}
-即：\textbf{放弃正性后，结构（线性、质量守恒、推移）全部保留}。
+即：\textbf{放弃正性后，结构（线性、质量守恒、推移、有限交性质）全部保留}，
+只有“值非负”那一类结论会失效（\texttt{charge\_supported\_neg} 给出反例）。
 
 \paragraph{可证伪结论.}
 \begin{center}
