@@ -1,4 +1,5 @@
 import Mathlib
+import CIS.Strong
 import CIS.ZetaBarrier
 
 /-!
@@ -113,5 +114,23 @@ theorem charge_supported_neg :
   refine ⟨⟨Measure.dirac 1, Measure.dirac 2⟩, ?_, ?_⟩
   · refine ⟨?_, ?_⟩ <;> simp [Measure.dirac_apply_of_mem]
   · simp [cbary, integral_dirac]
+
+/-- **有限交性质对符号不敏感**：符号族的局部约束照样满足 FIP。
+
+这直接复用了测度版的组合引理 `exists_basis_subset_sInter`
+（它只谈集合的交，与测度的符号无关）。
+证明里没有用到任何正性 —— 这正是要点。 -/
+theorem SignedMassFamily.theta_iInter_nonempty {α : Type*} [MeasurableSpace α]
+    (S : SignedMassFamily α) {B : Set (Set α)} (hBne : B.Nonempty)
+    (hB : ∀ U ∈ B, ∀ V ∈ B, U ∩ V ∈ B)
+    (hne : ∀ U ∈ B, (S.theta U).Nonempty)
+    {t : Set (Set α)} (ht : t ⊆ B) (hfin : t.Finite) (hne' : t.Nonempty) :
+    (⋂₀ (S.theta '' t)).Nonempty := by
+  classical
+  obtain ⟨W, hWB, hWsub⟩ := StrongFamily.exists_basis_subset_sInter (B := B) hBne hB ht hfin
+  obtain ⟨c, hc⟩ := hne W hWB
+  refine ⟨c, ?_⟩
+  rintro _ ⟨V, hVt, rfl⟩
+  exact S.theta_mono (hWsub.trans (Set.sInter_subset_of_mem hVt)) hc
 
 end CIS
