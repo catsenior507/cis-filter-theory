@@ -66,4 +66,52 @@ theorem cbary_add {c₁ c₂ : Charge ℝ}
   simp only [cbary, MeasureTheory.integral_add_measure h₁ h₂, MeasureTheory.integral_add_measure h₃ h₄]
   ring
 
+/-! ### 滤子结构对符号不敏感
+
+下面把「质量集中在 `U` 里」这条局部约束搬到电荷上。
+关键在于：**`theta_mono` 这类结构定理完全不需要正性**，
+只有 `bary_nonneg` 那种"值非负"的结论才依赖符号。
+-/
+
+/-- 电荷的支撑落在 `U` 内（正负两部在 `U` 外都没有质量）。 -/
+def Charge.SupportedIn {α : Type*} [MeasurableSpace α] (c : Charge α) (U : Set α) : Prop :=
+  c.pos Uᶜ = 0 ∧ c.neg Uᶜ = 0
+
+/-- **符号质量族**：一族电荷，总电荷固定为 `FC`。 -/
+structure SignedMassFamily (α : Type*) [MeasurableSpace α] where
+  /-- 电荷族 -/
+  F : Set (Charge α)
+  /-- 总电荷 -/
+  FC : ℝ
+  /-- 每个成员的总电荷都等于 `FC` -/
+  total : ∀ c ∈ F, (c.pos Set.univ).toReal - (c.neg Set.univ).toReal = FC
+
+/-- **局部约束**：支撑落在 `U` 内的那些电荷。对应测度版的 `Θ_U`。 -/
+def SignedMassFamily.theta {α : Type*} [MeasurableSpace α] (S : SignedMassFamily α)
+    (U : Set α) : Set (Charge α) :=
+  {c ∈ S.F | Charge.SupportedIn c U}
+
+/-- **结构定理不需要正性**：`U ⊆ V ⟹ Θ_U ⊆ Θ_V`。
+
+与测度版的 `theta_mono` 完全同形 —— 证明里没有用到任何正性。
+-/
+theorem SignedMassFamily.theta_mono {α : Type*} [MeasurableSpace α]
+    (S : SignedMassFamily α) {U V : Set α} (h : U ⊆ V) :
+    S.theta U ⊆ S.theta V := by
+  rintro c ⟨hc, h1, h2⟩
+  refine ⟨hc, ?_, ?_⟩
+  · exact measure_mono_null (Set.compl_subset_compl.mpr h) h1
+  · exact measure_mono_null (Set.compl_subset_compl.mpr h) h2
+
+/-- **正性定理则不然**：符号电荷即使支撑在 `[0,∞)` 上，重心也可以为负。
+
+取 `pos = δ_1`、`neg = δ_2`：重心 $1-2=-1<0$，而支撑全在 `[0,∞)`。
+对照 `bary_nonneg`：非负测度在同样前提下永远给不出负值。
+-/
+theorem charge_supported_neg :
+    ∃ c : Charge ℝ, Charge.SupportedIn c (Set.Ici 0) ∧ cbary c < 0 := by
+  refine ⟨⟨Measure.dirac 1, Measure.dirac 2⟩, ?_, ?_⟩
+  · refine ⟨?_, ?_⟩ <;> simp [Measure.dirac_apply_of_mem]
+  · simp [cbary, integral_dirac]
+
 end CIS
