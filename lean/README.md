@@ -18,7 +18,7 @@ Mathlib 与 Lean 版本精确对应（mathlib 有 `v4.33.1` tag），不需要�
 
 ```powershell
 cd D:\deepseek_harness\CIS\lean
-lake build            # 全库，工程已验证 exit 0（8710 jobs）
+lake build            # 全库，工程已验证 exit 0（8723 jobs）
 ```
 
 单文件检查（不产 olean，只做类型检查）：
@@ -60,6 +60,11 @@ lean/
   CIS/Triangle.lean           三角形闭合：bary_* 𝒰_s ≤ 𝒩(s)
   CIS/TriangleReverse.lean    反向：𝒩(s) ≤ bary_* 𝒰_s（需丰富性）+ 桥引理
   CIS/DiracModel.lean         丰富性的具体实例：点质量族
+  CIS/ZetaBarrier.lean        正性障碍：bary_nonneg（正平均给不出负值）
+  CIS/Continuation.lean       解析延拓的刚性（单位定理）+ ζ(-1) = -1/12
+  CIS/MellinZeta.lean         ζ = 热核的 Mellin 变换 + 极点减除 + 反射
+  CIS/ScaleFamily.lean        尺度族：反射 + 刚性 ⟹ 延拓唯一
+  CIS/Charge.lean             符号质量：正性障碍的唯一出口
   probe/                      探测与验证脚本（不属于库）
     DocVerbatim.lean          CIS.md 原文代码 —— 编译失败（1 处 coercion）
     DocFixed.lean             修正后 —— exit 0
@@ -69,8 +74,8 @@ lean/
 
 ## 形式化的结果
 
-`lake build` 8710 jobs 全绿；27 条主定理 `#print axioms` 只有
-`propext / Classical.choice / Quot.sound`，**没有 `sorryAx`**（见 `probe/Axioms.lean`）。
+`lake build` 8723 jobs 全绿；**28 条主定理** `#print axioms` 只有
+`propext / Classical.choice / Quot.sound`，**没有 `sorryAx`**（见 `probe/AxiomsAll.lean`）。
 
 ### Basic.lean（第 1 步）
 

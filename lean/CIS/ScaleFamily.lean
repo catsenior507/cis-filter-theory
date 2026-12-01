@@ -118,4 +118,17 @@ theorem ScaleFamily.continuation_unique_analytic (S : ScaleFamily) {F G : ℂ �
   intro s
   exact h s (Set.mem_univ s)
 
+/-- **`ScaleFamily` 非空**：退化例子 `f ≡ 0` 满足反射律（两边都是 `0`）。
+
+这说明反射公理不是空的 —— 它与"有非平凡热核"并不冲突，
+`hurwitzEvenFEPair` 就给出非平凡实例（见 `CIS/MellinZeta.lean`）。 -/
+theorem scaleFamily_nonempty : Nonempty ScaleFamily := by
+  have hzero : ∀ t : ℂ, mellin (fun _ : ℝ => (0 : ℂ)) t = 0 := by
+    intro t
+    simp [mellin]
+  refine ⟨⟨fun _ => 0, 1, 1, one_ne_zero, ?_⟩⟩
+  intro s
+  rw [hzero, hzero]
+  simp
+
 end CIS
