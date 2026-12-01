@@ -1,4 +1,5 @@
 import Mathlib
+import CIS.Continuation
 import CIS.MellinZeta
 
 /-!
@@ -93,5 +94,28 @@ theorem ScaleFamily.continuation_unique (S : ScaleFamily) {F G : ℂ → ℂ}
     rw [h1, h2, hF (S.k - s) hks, hG (S.k - s) hks]
   · -- 收敛半平面：直接用数据
     rw [hF s hpos, hG s hpos]
+
+/-- **刚性补上带子**：若 `F, G` 都是**整函数**，则反射 + 右半平面数据给出全平面唯一。
+
+这就是"反射管两侧、解析性管带子"的精确合成：
+
+* 在 $\{\operatorname{Re}s>k\}$ 上两者都等于 $\mathcal Mf$；
+* 那是一个**非空开集**，于是单位定理（`analytic_rigid`）把相等推到整个平面。
+
+对照：没有整性时只有 `continuation_unique`（两侧），带子 $0\le\operatorname{Re}s\le k$ 悬空。 -/
+theorem ScaleFamily.continuation_unique_analytic (S : ScaleFamily) {F G : ℂ → ℂ}
+    (hF : ∀ s : ℂ, S.k < s.re → F s = mellin S.f s)
+    (hG : ∀ s : ℂ, S.k < s.re → G s = mellin S.f s)
+    (hFana : AnalyticOnNhd ℂ F Set.univ) (hGana : AnalyticOnNhd ℂ G Set.univ) :
+    ∀ s : ℂ, F s = G s := by
+  have hUo : IsOpen {s : ℂ | S.k < s.re} :=
+    isOpen_lt continuous_const Complex.continuous_re
+  have hUne : ({s : ℂ | S.k < s.re} : Set ℂ).Nonempty :=
+    ⟨↑(S.k + 1), by simp⟩
+  have h := analytic_rigid (V := Set.univ) (U := {s : ℂ | S.k < s.re})
+    isPreconnected_univ hUo (fun _ _ => Set.mem_univ _) hUne hGana hFana
+    (fun x hx => (hF x hx).trans (hG x hx).symm)
+  intro s
+  exact h s (Set.mem_univ s)
 
 end CIS
