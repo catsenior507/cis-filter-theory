@@ -320,6 +320,16 @@ Mathlib 的 \texttt{functional\_equation\_aux} 注释原文是
 来自 Mellin 积分里的 $t\mapsto t^{-1}$。对 ζ 有 $k=1/2,\ \varepsilon=1$，即 $s\mapsto 1-s$。
 所以\textbf{紫外与红外是同一条等式的两端}。
 
+\paragraph{反射律可以不当作公理.}
+\texttt{CIS/ReflectionPointwise.lean} 证明：只要热核满足点态对称性
+\[
+f(1/t)=\varepsilon\,t^{k}f(t)\qquad(t>0),
+\]
+就有 $\mathcal Mf(k-s)=\varepsilon\mathcal Mf(s)$（\texttt{reflection\_of\_pointwise}）。
+这正是 theta 函数 $\theta(1/t)=t^{1/2}\theta(t)$ 的一般形式。
+于是 \texttt{ScaleFamily.ofPointwise} 把反射律从公理变成了\textbf{定理}：
+\textbf{尺度一致性 $=$ 热核在尺度反转下的对称性}。
+
 \paragraph{一个必须纠正的错误：反射 $\ne$ 延拓.}
 我们最初以为反射覆盖整个平面。\textbf{这错了}：反射把收敛半平面
 $\{\operatorname{Re}s>k\}$ 映到 $\{\operatorname{Re}s<0\}$，

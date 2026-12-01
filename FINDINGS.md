@@ -133,6 +133,14 @@ $\mathcal Mf(k-s)=\varepsilon\cdot\mathcal Mf(s)$ 来自 Mellin 积分里的 $t\
 
 一句话：**反射管两侧，解析性管带子。**
 
+**17b. 反射律不是公理，可以从热核推出来。**
+`reflection_of_pointwise`：若热核满足点态对称性
+$$f(1/t)=\varepsilon\,t^k f(t)\qquad(t>0),$$
+则 $\mathcal Mf(k-s)=\varepsilon\,\mathcal Mf(s)$。
+这是 theta 函数 $\theta(1/t)=t^{1/2}\theta(t)$ 的一般形式。
+于是 `ScaleFamily.ofPointwise` 把反射律变成定理：
+**尺度一致性 = 热核在尺度反转下的对称性。**
+
 **18. 正性是经典/量子的分界线。**
 `bary_nonneg`（正平均给不出负值）⟹ 本框架描述的是**正测度/经典概率**层；
 量子力学需要符号测度（Wigner 函数）。Casimir 力（吸引，已测）与 `bary_nonneg`
