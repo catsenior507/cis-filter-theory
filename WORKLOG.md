@@ -2,50 +2,52 @@
 
 目标：自主工作到 2026-12-01 18:00（Asia/Shanghai）。
 
-## ✅ 步骤 1（14:10）：ζ = Mellin 变换，已入库
+## 进度总览
 
-`CIS/MellinZeta.lean`：
+| 步骤 | 状态 | 文件 |
+|---|---|---|
+| 1. ζ = Mellin 变换 | ✅ | `CIS/MellinZeta.lean` |
+| 2. ScaleFamily（反射 + 刚性） | ✅ | `CIS/ScaleFamily.lean` |
+| 3. 量子建模调研 | ✅（含自我纠正） | `QUANTUM.md` |
+| 附加：符号质量 | ✅ | `CIS/Charge.lean` |
 
-| 定理 | 内容 |
-|---|---|
-| `completedZeta₀_is_mellin` | `completedRiemannZeta₀ s = mellin (HurwitzZeta.hurwitzEvenFEPair 0).f_modif (s/2) / 2`（`rfl` 级） |
-| `completedZeta_pole_subtraction` | `completedRiemannZeta s = Λ₀ s - 1/s - 1/(1-s)`（重整化） |
-| `completedZeta_reflection` | `completedRiemannZeta (1-s) = completedRiemannZeta s`（反射） |
-| `riemannZeta_eq_mellin_form` | ζ = (Λ₀ − 极点)/归一化 |
+**`lake build` = 8723 jobs, exit 0, 零 warning；28 条主定理公理干净**
+（`probe/AxiomsAll.lean`）。
 
-## ✅ 步骤 2（14:20）：ScaleFamily，已入库
+## 关键结论（勿丢）
 
-`CIS/ScaleFamily.lean`：
-- `structure ScaleFamily`：热核 `f` + 反射中心 `k` + 符号 `ε` + 反射律 `mellin f (k-s) = ε • mellin f s`
-- `ScaleFamily.reflection_determines`：`Re s < 0` 时值由 `F (k-s)` 决定
-- `ScaleFamily.continuation_unique`：**两个都满足反射律、且在 `Re s > k` 上一致 ⟹ 在 `Re s < 0` 与 `Re s > k` 上都相等**
+### 数学（已证）
+1. `completedZeta₀_is_mellin`：ζ 的完成 = 热核的 Mellin 变换（`rfl` 级）。
+   — **不需要 `hasSum_mellin`**，那条路 elaboration 爆炸。
+2. `completedZeta_pole_subtraction`：`Λ = Λ₀ − 1/s − 1/(1−s)`，极点项 = 抵消项。
+3. `completedZeta_reflection`：`Λ(1−s) = Λ(s)`；机制是 `t ↦ t⁻¹`（尺度反转）。
+4. `ScaleFamily.continuation_unique`：反射 + 右半平面 ⟹ 两侧唯一。
+5. `ScaleFamily.continuation_unique_analytic`：加整性 ⟹ 带子补上 ⟹ 全平面唯一。
+   — **纠正**：反射只够到 `Re s < 0`，带子 `0 ≤ Re s ≤ k` 靠刚性，不是靠反射。
+6. `bary_nonneg` + `charge_bary_neg`：正性障碍只在正测度上成立，符号质量绕开。
+7. `ScaleFamily` 非空（`f ≡ 0`）；`ScaleFamily` 的反射律尚未从点态对称性推出。
 
-### ⚠️ 这里纠正了一个真数学错误（重要，勿丢）
-我原先写「反射 ⟹ 全平面唯一」是**错的**。反射 $\sigma(s)=k-s$ 只把
-$\{\mathrm{Re}\,s>k\}$ 映到 $\{\mathrm{Re}\,s<0\}$，**中间带子 $0\le\mathrm{Re}\,s\le k$ 够不到**。
-带子要靠全纯刚性（对 ζ 是 `Λ = Λ₀ − 极点` 的整性）。
-所以：**反射管两侧，带子靠解析性**。这条已写进文件头。
+### 物理（可证伪结论）
+- Q1（弱）：非负 Wigner ⟺ 正线性描述（≈ Hudson 定理）。
+- Q2′（**已纠正**）：正求和法无法复现 ζ(−1)；**这不是物理证伪**。
+  Casimir 能是 −∂_β log Z，不属于"正线性泛函"，所以初版"Casimir 证伪本框架"是**错的**。
+- Q3（中）：对偶 + 因果性缺一不可；缺因果性留下未定带子。
+- Q4（弱）：UV 完备不必有固定点。
 
-## 已完成（更早）
+## 踩坑记录（勿重复）
 
-### 主线（CIS 滤子模型）
-- 三角形正向 `bary_map_le_nhds`（`CIS/Triangle.lean`）
-- 三角形反向 `nhds_le_bary_map`（需丰富性）（`CIS/TriangleReverse.lean`）
-- 点质量族丰富性 `diracFamily_rich`（`CIS/DiracModel.lean`）
-- 正性障碍 `bary_nonneg`（`CIS/ZetaBarrier.lean`）
-- 解析延拓刚性 `analytic_rigid` 等（`CIS/Continuation.lean`）
-
-### 调研结论（勿丢）
-1. Mathlib 没有 `AnalyticContinuation`；单位定理 = `AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq`。
-2. Mathlib 的 ζ 是用函数方程结构定义的：`Λ₀ = mellin P.f_modif`，
-   `Λ = Λ₀ - (1/s)•f₀ - (ε/(k-s))•g₀`，`functional_equation_aux` 注释写 `substitute t ↦ t⁻¹`。
-3. `hasSum_mellin` 直接实例化会 whnf timeout —— 不要走。
-4. 坑：`hurwitzEvenFEPair` 在 `namespace HurwitzZeta`；陈述里要写 `(Real.pi : ℂ)` 和 `Complex.Gamma`；
-   `mellin` 要求 ℂ-值函数；PowerShell 写文件会有 BOM，只用 write 工具。
-
-## 进行中
-- [ ] 阶段 3：QM/QFT/量子引力建模调研 + 可证伪结论（写进 `QUANTUM.md`）
+- `hurwitzEvenFEPair`、`completedHurwitzZetaEven₀` 在 **`namespace HurwitzZeta`**。
+- 陈述里必须写 `(Real.pi : ℂ)` 和 `Complex.Gamma`；裸 `π`/`Gamma` → "Function expected"。
+- `mellin` 是**根命名空间**，不是 `MeasureTheory.mellin`；要求 ℂ-值函数。
+- `HasSum.congr` 不存在；`EqOn` 在参数位置会报 "Function expected"（用显式 `∀ x ∈ U`）。
+- PowerShell `Set-Content -Encoding UTF8` 写 BOM → Lean `expected token`。**只用 write 工具改 .lean**。
+- `hasSum_mellin` 直接实例化 → whnf timeout（连陈述都超时）。
 
 ## 仓库状态
+- HEAD `7f116db`（继续推进前先看一眼）
 - https://github.com/catsenior507/cis-filter-theory
-- `lake build` = 8722 jobs, exit 0
+
+## 剩余时间可做
+1. 从 `f(1/t) = ε t^k f(t)` 推出反射律（需 `volume.restrict (Ioi 0)` 在求逆下的不变性，Mathlib 无现成引理）。
+2. `Charge` → 完整 `SignedMassFamily`。
+3. 深化 `QUANTUM.md`（如 Osterwalder–Schrader 反射正性的对应）。
