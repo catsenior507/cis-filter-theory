@@ -93,4 +93,25 @@ noncomputable def ScaleFamily.ofPointwise (f : ℝ → ℂ) (k : ℝ) (ε : ℂ)
   hε := hε
   reflection := reflection_of_pointwise h
 
+/-- **非退化实例**：`f(t) = t^{-k/2}` 满足点态对称性（取 `ε = 1`），因此给出一个
+真正的 `ScaleFamily`。
+
+验证：$f(1/t)=(t^{-1})^{-k/2}=t^{k/2}$，而 $t^k f(t)=t^k t^{-k/2}=t^{k/2}$ ✓。
+
+（这个 `f` 的 Mellin 积分处处发散，`mellin` 取的是 Mathlib 的约定值；
+反射律仍然成立——它只依赖点态对称性，不依赖收敛性。） -/
+noncomputable def scaleFamilyPow (k : ℝ) : ScaleFamily :=
+  ScaleFamily.ofPointwise (fun t : ℝ => (t : ℂ) ^ (-(k : ℂ) / 2)) k 1 one_ne_zero (by
+    intro t ht
+    have ht0 : (0 : ℝ) < t := ht
+    have hz : (t : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt ht0
+    have harg : (t : ℂ).arg ≠ Real.pi := by
+      rw [Complex.arg_ofReal_of_nonneg ht0.le]
+      exact Real.pi_ne_zero.symm
+    simp only [one_mul]
+    rw [Complex.ofReal_inv, Complex.inv_cpow _ _ harg, ← Complex.cpow_neg]
+    rw [← Complex.cpow_add _ _ hz]
+    congr 1
+    ring)
+
 end CIS
