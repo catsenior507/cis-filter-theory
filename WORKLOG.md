@@ -93,5 +93,6 @@
 | | `SignedMassFamily.theta_iInter_nonempty` | **FIP 也照旧** |
 
 ## 仓库状态
-- HEAD `591becd`（继续推进前先看一眼）
+- HEAD `5e33bcd`（本地 = 远端，已核对 `gh api`）
+- `lake build` = 8724 jobs，exit 0，**0 warning**（两条 linter warning 已修）
 - https://github.com/catsenior507/cis-filter-theory
