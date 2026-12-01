@@ -297,6 +297,75 @@ $1/(2\sqrt y)$，总量仍为 $2$。这正是原文第 5.2、6 节交换图的�
   \item 核的反向包含需要测度的上连续性，Mathlib 中对应引理名在本版本尚未确认。
 \end{enumerate}
 
+\section{解析延拓：从尺度到复参数}
+
+\paragraph{ζ 就是热核的 Mellin 变换.}
+Mathlib 里 ζ 不是用级数延拓定义的，而是\textbf{用函数方程结构定义的}：
+\[
+\Lambda_0(s)=\mathcal M[f](s/2)/2,\qquad
+\Lambda(s)=\Lambda_0(s)-\tfrac1s-\tfrac1{1-s},\qquad
+\zeta(s)=\frac{\Lambda_0(s)-\tfrac1s-\tfrac1{1-s}}{\pi^{-s/2}\Gamma(s/2)}.
+\]
+三行分别是：\textbf{Mellin 变换}（尺度端口）、\textbf{极点减除}（重整化）、归一化。
+形式化见 \texttt{CIS/MellinZeta.lean}：
+\texttt{completedZeta\_0\_is\_mellin}（\texttt{rfl} 级）、
+\texttt{completedZeta\_pole\_subtraction}、\texttt{completedZeta\_reflection}。
+
+\paragraph{反射就是尺度反转.}
+Mathlib 的 \texttt{functional\_equation\_aux} 注释原文是
+``substitute $t\mapsto t^{-1}$''：
+\[
+\mathcal M f(k-s)=\varepsilon\cdot\mathcal M f(s)
+\]
+来自 Mellin 积分里的 $t\mapsto t^{-1}$。对 ζ 有 $k=1/2,\ \varepsilon=1$，即 $s\mapsto 1-s$。
+所以\textbf{紫外与红外是同一条等式的两端}。
+
+\paragraph{一个必须纠正的错误：反射 $\ne$ 延拓.}
+我们最初以为反射覆盖整个平面。\textbf{这错了}：反射把收敛半平面
+$\{\operatorname{Re}s>k\}$ 映到 $\{\operatorname{Re}s<0\}$，
+中间的\textbf{带子} $0\le\operatorname{Re}s\le k$ 够不到。
+形式化给出两条定理（\texttt{CIS/ScaleFamily.lean}）：
+\begin{itemize}[leftmargin=1.6em]
+  \item \texttt{continuation\_unique}：反射 $+$ 右半平面数据 $\Longrightarrow$ 在两侧唯一；
+  \item \texttt{continuation\_unique\_analytic}：再加\textbf{整性}（刚性），
+        带子由单位定理补上，得全平面唯一。
+\end{itemize}
+一句话：\textbf{反射管两侧，解析性管带子。}
+
+\section{与量子理论的边界}
+
+\paragraph{正性就是经典与量子的分界线.}
+\texttt{bary\_nonneg} 说：正平均给不出负值。而量子力学恰恰需要\textbf{符号测度}——
+Wigner 函数 $W(x,p)$ 一般有负部。所以：
+\begin{quote}
+把 \texttt{MassFamily} 从非负测度放宽为符号测度，就正好是从经典概率走到 Wigner 准概率。
+\end{quote}
+
+\paragraph{Casimir：本框架被实验证伪.}
+\texttt{bary\_nonneg} 是定理，Casimir 力（吸引，已测到百分之一精度）是实验事实。
+两者不能同时成立 $\Longrightarrow$ \textbf{本框架作为“真空的基本描述”被证伪}，
+只能是有效/统计描述。这个证伪本身有价值：它精确定位失效点是\textbf{正性}，
+并给出唯一修补方向：放宽到符号测度。
+
+\paragraph{可证伪结论.}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.06\textwidth}p{0.36\textwidth}p{0.30\textwidth}p{0.20\textwidth}@{}}
+\toprule
+编号 & 结论 & 判据 & 若被否证 \\
+\midrule
+Q1 & 非负 Wigner $\Leftrightarrow$ 可用滤子模型；偏离量 $\propto$ 负部积分 & 态层析测 $\min W$ & 找到 $W\ge0$ 却违反线性关系的态 \\
+Q2 & 正性框架给不出 Casimir 的负真空能 & Casimir 力符号 & 不可能（已证） \\
+Q3 & 对偶 $+$ 因果性缺一不可 & 构造有对偶无因果的理论 & 找到对偶单独即可定参数 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{详细论证.}
+见仓库根目录 \texttt{QUANTUM.md}：其中区分【已证】【类比】【可证伪】三类陈述，
+并说明为什么这套模型\textbf{不是}量子引力的候选，而是经典/统计层的语言。
+
+
 \section*{附录：环境与复现}
 
 \begin{itemize}[leftmargin=1.6em]

@@ -106,6 +106,41 @@ $$\mathcal N(s) \;\le\; \mathrm{bary}_*\,\mathcal U_s .$$
 
 ---
 
+## 五、解析延拓（2026-12-01 新增）
+
+**14. ζ 就是热核的 Mellin 变换——这是定义级的。**
+Mathlib 里 `completedHurwitzZetaEven a s := ((hurwitzEvenFEPair a).Λ (s/2))/2`，
+而 `Λ₀ s := mellin P.f_modif s`。于是
+`completedRiemannZeta₀ s = mellin (hurwitzEvenFEPair 0).f_modif (s/2) / 2`，
+形式化时是 `rfl`（`completedZeta₀_is_mellin`）。**不需要 `hasSum_mellin`。**
+
+**15. 极点减除 = 重整化。**
+`completedRiemannZeta s = completedRiemannZeta₀ s - 1/s - 1/(1-s)`：
+两个极点项就是抵消项，减完 `completedRiemannZeta₀` 是整函数。
+（`completedZeta_pole_subtraction`）
+
+**16. 函数方程 = 尺度反转。**
+`functional_equation_aux` 的证明注释原文是 `substitute t ↦ t⁻¹`：
+$\mathcal Mf(k-s)=\varepsilon\cdot\mathcal Mf(s)$ 来自 Mellin 积分里的 $t\mapsto t^{-1}$。
+对 ζ 是 $k=1/2,\varepsilon=1$，即 $s\mapsto1-s$。**紫外与红外是同一条等式的两端。**
+
+**17. 反射 ≠ 延拓（纠正了一个真错误）。**
+反射 $\sigma(s)=k-s$ 只把 $\{\operatorname{Re}s>k\}$ 映到 $\{\operatorname{Re}s<0\}$，
+**中间带子 $0\le\operatorname{Re}s\le k$ 够不到**。
+形式化为两条（`CIS/ScaleFamily.lean`）：
+- `continuation_unique`：反射 + 右半平面数据 ⟹ 两侧唯一；
+- `continuation_unique_analytic`：加整性（刚性）⟹ 单位定理补上带子 ⟹ 全平面唯一。
+
+一句话：**反射管两侧，解析性管带子。**
+
+**18. 正性是经典/量子的分界线。**
+`bary_nonneg`（正平均给不出负值）⟹ 本框架描述的是**正测度/经典概率**层；
+量子力学需要符号测度（Wigner 函数）。Casimir 力（吸引，已测）与 `bary_nonneg`
+不能同时成立 ⟹ **本框架作为「真空的基本描述」被实验证伪**，只能是有效描述。
+详见 `QUANTUM.md` 的 Q1–Q5 可证伪结论。
+
+---
+
 ## 已知限制 / 待办
 
 1. `bary_mem_Icc` 与 `bary_map_le_nhds` 带可积性假设（有界支撑下自动成立，但未证）。
