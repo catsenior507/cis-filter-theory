@@ -1,5 +1,7 @@
 import CIS
 
+/-! 全量公理检查：所有主定理都只能依赖 propext / Classical.choice / Quot.sound。 -/
+
 -- 基础 / 滤子
 #print axioms CIS.largeFilter_neBot
 #print axioms CIS.nhds_le_largeFilter
@@ -31,7 +33,13 @@ import CIS
 #print axioms CIS.ScaleFamily.continuation_unique
 #print axioms CIS.ScaleFamily.continuation_unique_analytic
 #print axioms CIS.scaleFamily_nonempty
+#print axioms CIS.reflection_of_pointwise
+#print axioms CIS.ScaleFamily.ofPointwise
+#print axioms CIS.scaleFamilyPow
 -- 符号质量
 #print axioms CIS.charge_bary_neg
+#print axioms CIS.charge_supported_neg
 #print axioms CIS.cbary_add
 #print axioms CIS.Charge.map_mass
+#print axioms CIS.SignedMassFamily.theta_mono
+#print axioms CIS.SignedMassFamily.theta_iInter_nonempty

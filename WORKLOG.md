@@ -66,11 +66,32 @@
 - `ae_restrict_iff'` 之后用 `filter_upwards with t ht`（不要再给 filter 参数）。
 - `hasSum_mellin` 直接实例化 → whnf timeout，不要走。
 
-## 仓库状态
-- HEAD `1430ade`，工作区干净
-- https://github.com/catsenior507/cis-filter-theory
+## 最终状态（17:00 定稿）
 
-## 若还有时间
-1. 把 `charge` 推广成完整 `SignedMassFamily`（滤子层）。
-2. `ReflectionPointwise` 的反向：反射律 ⟹ 点态对称性？（大概率需要额外可积性假设）
-3. 报告可以再加一节讲 `reflection_of_pointwise`。
+- `lake build` = **8724 jobs, exit 0, 零 warning**
+- **34 条主定理** `#print axioms` 全部只有 `propext / Classical.choice / Quot.sound`
+  （见 `probe/AxiomsAll.lean`，无 `sorryAx`、无额外公理）
+- 报告 `report/report.pdf` = 7 页
+- 仓库：https://github.com/catsenior507/cis-filter-theory
+
+## 今日新增定理总表
+
+| 模块 | 定理 | 内容 |
+|---|---|---|
+| `MellinZeta` | `completedZeta₀_is_mellin` | ζ 的完成 = Mellin 变换（`rfl`） |
+| | `completedZeta_pole_subtraction` | 极点减除 = 重整化 |
+| | `completedZeta_reflection` | 函数方程 = 反射 |
+| `ScaleFamily` | `continuation_unique` | 反射 + 右半平面 ⟹ 两侧唯一 |
+| | `continuation_unique_analytic` | + 刚性 ⟹ 全平面唯一 |
+| | `scaleFamily_nonempty` | 公理不空 |
+| `ReflectionPointwise` | **`reflection_of_pointwise`** | **点态对称性 ⟹ 反射律** |
+| | `ScaleFamily.ofPointwise` | 反射律从公理变定理 |
+| | `scaleFamilyPow` | 非退化实例 $f=t^{-k/2}$ |
+| `Charge` | `charge_bary_neg` / `charge_supported_neg` | 符号质量可为负 |
+| | `cbary_add` / `Charge.map_mass` | 线性与守恒仍成立 |
+| | `SignedMassFamily.theta_mono` | 滤子结构对符号不敏感 |
+| | `SignedMassFamily.theta_iInter_nonempty` | **FIP 也照旧** |
+
+## 仓库状态
+- HEAD `591becd`（继续推进前先看一眼）
+- https://github.com/catsenior507/cis-filter-theory
