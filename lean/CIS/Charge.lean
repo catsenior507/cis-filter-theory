@@ -112,7 +112,7 @@ theorem SignedMassFamily.theta_mono {α : Type*} [MeasurableSpace α]
 theorem charge_supported_neg :
     ∃ c : Charge ℝ, Charge.SupportedIn c (Set.Ici 0) ∧ cbary c < 0 := by
   refine ⟨⟨Measure.dirac 1, Measure.dirac 2⟩, ?_, ?_⟩
-  · refine ⟨?_, ?_⟩ <;> simp [Measure.dirac_apply_of_mem]
+  · refine ⟨?_, ?_⟩ <;> simp
   · simp [cbary, integral_dirac]
 
 /-- **有限交性质对符号不敏感**：符号族的局部约束照样满足 FIP。
@@ -124,7 +124,7 @@ theorem SignedMassFamily.theta_iInter_nonempty {α : Type*} [MeasurableSpace α]
     (S : SignedMassFamily α) {B : Set (Set α)} (hBne : B.Nonempty)
     (hB : ∀ U ∈ B, ∀ V ∈ B, U ∩ V ∈ B)
     (hne : ∀ U ∈ B, (S.theta U).Nonempty)
-    {t : Set (Set α)} (ht : t ⊆ B) (hfin : t.Finite) (hne' : t.Nonempty) :
+    {t : Set (Set α)} (ht : t ⊆ B) (hfin : t.Finite) :
     (⋂₀ (S.theta '' t)).Nonempty := by
   classical
   obtain ⟨W, hWB, hWsub⟩ := StrongFamily.exists_basis_subset_sInter (B := B) hBne hB ht hfin
