@@ -341,22 +341,39 @@ Wigner 函数 $W(x,p)$ 一般有负部。所以：
 把 \texttt{MassFamily} 从非负测度放宽为符号测度，就正好是从经典概率走到 Wigner 准概率。
 \end{quote}
 
-\paragraph{Casimir：本框架被实验证伪.}
-\texttt{bary\_nonneg} 是定理，Casimir 力（吸引，已测到百分之一精度）是实验事实。
-两者不能同时成立 $\Longrightarrow$ \textbf{本框架作为“真空的基本描述”被证伪}，
-只能是有效/统计描述。这个证伪本身有价值：它精确定位失效点是\textbf{正性}，
-并给出唯一修补方向：放宽到符号测度。
+\paragraph{关于 Casimir 的一个纠正.}
+初稿写过“\texttt{bary\_nonneg} 与 Casimir 力不能同时成立，故本框架被证伪”。
+\textbf{这个推理是错的}：\texttt{bary\_nonneg} 管的是“可观测量写成 $\int f\,\mathrm d\mu$、$f\ge0$”
+这一类；而 Casimir 能是配分函数之比的对数导数
+$E=-\partial_\beta\log Z$，取对数与求导跳出了“正线性泛函”那一类。
+正测度\textbf{不}强迫导出的物理量为正。
+
+正确的说法只能落在\textbf{求和法}上：
+\begin{quote}
+若把发散模式和 $\sum_n\omega_n$ 表示成对逐项贡献的\textbf{正平均}，
+结果只能是 $+\infty$ 或非负值；故\textbf{任何正求和法都无法复现 $\zeta(-1)=-1/12$}。
+\end{quote}
+这是定理，但它\textbf{不构成对物理理论的证伪}，只说明“用正平均去算那个和”走不通。
+
+\paragraph{符号化是唯一出口.}
+\texttt{CIS/Charge.lean} 给出最小实现：$\text{pos}-\text{neg}$。
+\begin{itemize}[leftmargin=1.6em]
+  \item \texttt{charge\_bary\_neg}：存在重心为负的电荷（$\delta_{-1}$ 对 $\delta_0$）；
+  \item \texttt{cbary\_add}：符号重心仍是线性的；
+  \item \texttt{Charge.map\_mass}：推移仍保质量。
+\end{itemize}
+即：\textbf{放弃正性后，结构（线性、质量守恒、推移）全部保留}。
 
 \paragraph{可证伪结论.}
 \begin{center}
 \small
-\begin{tabular}{@{}p{0.06\textwidth}p{0.36\textwidth}p{0.30\textwidth}p{0.20\textwidth}@{}}
+\begin{tabular}{@{}p{0.06\textwidth}p{0.38\textwidth}p{0.30\textwidth}p{0.18\textwidth}@{}}
 \toprule
-编号 & 结论 & 判据 & 若被否证 \\
+编号 & 结论 & 判据 & 强度 \\
 \midrule
-Q1 & 非负 Wigner $\Leftrightarrow$ 可用滤子模型；偏离量 $\propto$ 负部积分 & 态层析测 $\min W$ & 找到 $W\ge0$ 却违反线性关系的态 \\
-Q2 & 正性框架给不出 Casimir 的负真空能 & Casimir 力符号 & 不可能（已证） \\
-Q3 & 对偶 $+$ 因果性缺一不可 & 构造有对偶无因果的理论 & 找到对偶单独即可定参数 \\
+Q1 & 非负 Wigner $\Leftrightarrow$ 正线性描述 & 态层析测 $\min W$ & 弱（$\approx$ Hudson） \\
+Q2$'$ & 正求和法无法复现 $\zeta(-1)$（非物理证伪） & —— & 已证 \\
+Q3 & 对偶 $+$ 因果性缺一不可 & 构造有对偶无因果的理论 & 中 \\
 \bottomrule
 \end{tabular}
 \end{center}
