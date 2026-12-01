@@ -141,6 +141,18 @@ $$f(1/t)=\varepsilon\,t^k f(t)\qquad(t>0),$$
 于是 `ScaleFamily.ofPointwise` 把反射律变成定理：
 **尺度一致性 = 热核在尺度反转下的对称性。**
 
+**17c. 反射够不到的那条带子，正好是临界带。**
+对 ζ：$\mathcal M f$ 在 $\{\operatorname{Re}s>1\}$ 收敛，反射 $s\mapsto1-s$ 把它映到
+$\{\operatorname{Re}s<0\}$。**够不到的正是 $0\le\operatorname{Re}s\le1$ —— 临界带。**
+而 Riemann 假设恰恰住在这里。
+
+结构上的结论：**函数方程（紫外/红外对偶）本身对零点的位置一无所知**——
+它只要求零点关于 $\operatorname{Re}s=1/2$ 对称，任何满足这个对称性的构型都与它相容。
+**对偶给对称性，不给位置；位置要由解析结构（刚性/因果性）来定。**
+
+这条把 `continuation_unique`（反射管两侧）与 `continuation_unique_analytic`
+（刚性管带子）的差别，翻译成了一句关于 RH 为何难的话。
+
 **18. 正性是经典/量子的分界线。**
 `bary_nonneg`（正平均给不出负值）⟹ 本框架描述的是**正测度/经典概率**层；
 量子力学需要符号测度（Wigner 函数）。Casimir 力（吸引，已测）与 `bary_nonneg`
