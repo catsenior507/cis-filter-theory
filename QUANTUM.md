@@ -142,6 +142,40 @@ $$E=-\frac{\partial}{\partial\beta}\log Z,\qquad Z=\int e^{-S_E}\,\mathcal D\phi
 
 ---
 
+## 2.5 两种"反射"：一个给正性，一个给唯一性
+
+这里有一个容易混淆的点，值得单列。
+
+量子场论里有两个完全不同的"反射"：
+
+| 反射 | 定义在哪里 | 给出什么 |
+|---|---|---|
+| **Osterwalder–Schrader 时间反射** $\Theta:\ (t,\vec x)\mapsto(-t,\vec x)$ | 时空点上 | **反射正性** $\langle\Theta F,F\rangle\ge0$ $\Longrightarrow$ 存在 Hilbert 空间 |
+| **Mellin 尺度反转** $t\mapsto t^{-1}$ | 尺度参数上 | **函数方程** $\mathcal Mf(k-s)=\varepsilon\mathcal Mf(s)$ $\Longrightarrow$ 延拓唯一 |
+
+两者都叫反射，但作用相反：**前者制造正性，后者制造唯一性。**
+
+我们的框架有什么、缺什么，现在可以说清楚了：
+
+* **有**测度的正性（`bary_nonneg`）——这是 OS 的原料；
+* **没有** OS 反射正性：正测度**不**自动给出 $\langle\Theta F,F\rangle\ge0$。
+  （若 $\Theta$ 保测度，它只是自伴：$\langle F,\Theta G\rangle=\langle\Theta F,G\rangle$；
+  正性是要额外加的**公理**，不是推论。）
+* **有**尺度反射（`reflection_of_pointwise`，从热核的点态对称性推出）；
+* **没有**时间反射，所以造不出 Hilbert 空间。
+
+> **【可证伪 Q5】** 一个欧氏理论若其测度是正的但**不满足** OS 反射正性，
+> 则不存在与它相容的幺正洛伦兹理论（没有 Hilbert 空间）。
+> **判据**：先算欧氏 Schwinger 函数，再检验 OS 型的二次型是否非负；
+> 若找到反例（正测度、OS 二次型有负特征值），则对应的洛伦兹理论必然不存在。
+> 这是"构造性"判据，不是预言。
+
+**一句话**：`bary_nonneg` 管的是"测度正 $\Rightarrow$ 正平均非负"，
+OS 正性管的是"反射后的二次型非负"。**前者我们已经有了，后者是另一条公理。**
+两者不能互相推出。
+
+
+
 ## 3. 量子引力
 
 ### 3.1 非主滤子 = 没有裸理论
@@ -170,6 +204,7 @@ $$E=-\frac{\partial}{\partial\beta}\log Z,\qquad Z=\int e^{-S_E}\,\mathcal D\phi
 | Q2′ | 正求和法无法复现 $\zeta(-1)$（**不是**物理证伪） | 【已证】 | 中 |
 | Q1 | 非负 Wigner ⟺ 正线性描述 | 【可证伪】 | 弱（≈ Hudson 定理重述） |
 | Q3 | 对偶 + 因果性缺一不可 | 【可证伪】 | 中（可构造检验） |
+| Q5 | 正测度但不满足 OS 正性 ⟹ 无幺正洛伦兹对应 | 【可证伪】 | 中 |
 | Q4 | UV 完备不必有固定点 | 【可证伪】 | 弱 |
 
 ---
